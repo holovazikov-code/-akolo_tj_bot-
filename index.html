@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ТАҶ_ДАНАТ Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: #f3f4f8;
+      color: #161823;
+      padding: 16px 16px 86px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .user-name { font-weight: 700; font-size: 16px; }
+    .user-sub { font-size: 12px; color: #666; }
+    .balance-card {
+      background: linear-gradient(135deg, #5b4bff, #4433ee);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .balance-label { font-size: 13px; opacity: 0.9; }
+    .balance-value { font-size: 28px; font-weight: 800; margin: 6px 0 14px; }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .btn-light {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: #fff;
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active { background: #5b4bff; color: #fff; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .game-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      cursor: pointer;
+    }
+    .game-box {
+      height: 76px;
+      border-radius: 10px;
+      background: #1e1f38;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .game-title { font-size: 12px; font-weight: 700; }
+    .bottom-nav {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      background: #fff;
+      border-radius: 20px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+    .nav-item {
+      text-align: center;
+      font-size: 12px;
+      padding: 8px 4px;
+      border-radius: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-item.active { background: #26215e; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div>
+      <div class="user-name" id="uName">Корбар</div>
+      <div class="user-sub" id="uHandle">@username</div>
+    </div>
+    <div>💎 ТАҶ_ДАНАТ</div>
+  </div>
+
+  <div class="balance-card">
+    <div class="balance-label">Баланс</div>
+    <div class="balance-value" id="balanceText">0.00 сомонӣ</div>
+    <div class="actions">
+      <button class="btn-light" onclick="topUp()">Пур кардани ҳисоб</button>
+      <button class="btn-light" onclick="alert('Рамзҳои бонус ба зудӣ фаъол мешаванд')">Рамзҳои бонус</button>
+      <button class="btn-light" onclick="alert('Муроҷиат ба админ: тавассути бот')">Дастгирӣ</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active">Бозиҳо</div>
+    <div class="tab" onclick="alert('Бахши Gift Code')">Gift Code</div>
+    <div class="tab" onclick="alert('Бахши AI')">AI</div>
+  </div>
+
+  <div class="grid">
+    <div class="game-card" onclick="selectGame('PUBG MOBILE')">
+      <div class="game-box">PUBG</div>
+      <div class="game-title">PUBG MOBILE</div>
+    </div>
+    <div class="game-card" onclick="selectGame('FREE FIRE')">
+      <div class="game-box">FF</div>
+      <div class="game-title">FREE FIRE</div>
+    </div>
+    <div class="game-card" onclick="selectGame('STANDOFF 2')">
+      <div class="game-box">SO2</div>
+      <div class="game-title">STANDOFF 2</div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active">Меню</div>
+    <div class="nav-item" onclick="alert('Таърихи фармоишҳо')">Таърих</div>
+    <div class="nav-item" onclick="alert('Системаи дӯстон')">Дӯстон</div>
+    <div class="nav-item" onclick="alert('Танзимот')">Танзимот</div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    const user = tg.initDataUnsafe?.user;
+    if (user) {
+      document.getElementById("uName").textContent = user.first_name || "Корбар";
+      document.getElementById("uHandle").textContent = user.username ? "@" + user.username : "ID: " + user.id;
+    }
+
+    function selectGame(name) {
+      alert("Шумо бозии " + name + "-ро интихоб кардед.");
+    }
+
+    function topUp() {
+      alert("Усулҳои пардохт: DC Next, Alif, Т-Банк, Крипто (USDT)");
+    }
+  </script>
+</body>
+</html>
